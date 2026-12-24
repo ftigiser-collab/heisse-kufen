@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Heiße Kufen</title>
-<meta name="description" content="Heiße Kufen ist ein 3D-Autobattler für das Handy, ein Ableger des Hubschrauberspiels Kufenkuss. Man stellt ein Geschwader aus acht Hubschraubern, Flugzeugen und Schiffen zusammen, tippt Landeplätze an, und die abgesetzten Truppen kämpfen von selbst. Fünf Einsatzarten: Zone halten, Evakuierung, Konvoi, Stellung halten, Träger versenken. Dazu ein Feldzug mit acht Etappen, Crews und Reserven, Nacht, Regen und Sturm, acht Karten mit Seegebieten und Großstadt, Dachlandungen, Lagekarte, Verfolgerkamera und Hangar. Helle Bedienleiste, 3D-Gelände. Strategie, King of the Hill.">
+<meta name="description" content="Heiße Kufen ist ein 3D-Autobattler für das Handy, ein Ableger des Hubschrauberspiels Kufenkuss. Man schickt Hubschrauber, Flugzeuge und Schiffe los, tippt Landeplätze an, und die abgesetzten Truppen kämpfen von selbst. Eine vorgeschobene Basis (FOB) lässt sich bauen und mit Mörser, Raketenwerfer, Flak, Drohne und Helipad ausbauen. Fünf Einsatzarten: Zone halten, Evakuierung, Konvoi, Stellung halten, Träger versenken. Dazu ein Feldzug mit acht Etappen, Crews und Reserven, Nacht, Regen und Sturm, acht Karten mit Seegebieten und Großstadt, Dachlandungen, Lagekarte, Verfolgerkamera und Hangar. Helle Bedienleiste, 3D-Gelände. Strategie, King of the Hill.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#93bcd6">
 <link rel="stylesheet" href="lib/schriften.css">
@@ -102,10 +102,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
   <div id="pFz" hidden></div>
   <div class="acts"><button id="bSq">Geschwader<small id="sqN"></small></button><button id="bHangar">Hangar</button><button class="main" id="bStart">Einsatz starten<span id="load"></span></button></div>
 </section>
-<section id="gesch" class="sheet" hidden aria-label="Geschwader zusammenstellen"><h2>Geschwader</h2><p id="gT"></p><div id="gL"></div><div class="acts"><button id="gAuto">Vorschlag</button><button class="main" id="gOk">Fertig</button></div></section>
+<section id="gesch" class="sheet" hidden aria-label="Geschwader zusammenstellen"><h2>Geschwader</h2><p id="gT"></p><div id="gL"></div><div class="acts"><button id="gAll">Alle</button><button id="gAuto">Vorschlag</button><button class="main" id="gOk">Fertig</button></div></section>
 <section id="opt" class="sheet" hidden aria-label="Einstellungen"><h2>Einstellungen</h2>
   <div class="zeile"><span id="oTon">Ton</span><div class="row" id="sTon" role="radiogroup" aria-labelledby="oTon"><button role="radio" data-k="1" id="sTon-1">An</button><button role="radio" data-k="0" id="sTon-0">Aus</button></div></div>
-  <div class="zeile"><span id="oFunk">Funkstimmen</span><div class="row" id="sFunk" role="radiogroup" aria-labelledby="oFunk"><button role="radio" data-k="1" id="sFunk-1">An</button><button role="radio" data-k="0" id="sFunk-0">Aus</button></div></div>
+  <div class="zeile"><span id="oFunk">Funk, englisch</span><div class="row" id="sFunk" role="radiogroup" aria-labelledby="oFunk"><button role="radio" data-k="1" id="sFunk-1">An</button><button role="radio" data-k="0" id="sFunk-0">Aus</button></div></div>
   <div class="zeile"><span id="oGfx">Grafik</span><div class="row" id="sGfx" role="radiogroup" aria-labelledby="oGfx"><button role="radio" data-k="auto" id="sGfx-auto">Auto</button><button role="radio" data-k="0" id="sGfx-0">Sparsam</button><button role="radio" data-k="2" id="sGfx-2">Schön</button></div></div>
   <div class="zeile"><span id="oFps">Akku schonen</span><div class="row" id="sFps" role="radiogroup" aria-labelledby="oFps"><button role="radio" data-k="30" id="sFps-30">30 Bilder</button><button role="radio" data-k="0" id="sFps-0">Volles Tempo</button></div></div>
   <p id="oInfo"></p><div class="acts"><button class="main" id="oOk">Fertig</button></div></section>
@@ -153,8 +153,16 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .card[aria-pressed=true]{background:#fff;border-color:var(--sig)}
 .card em{position:absolute;left:0;right:0;bottom:0;height:26px;background:#cfd7db;display:grid;place-items:center;font:700 14px/1 "Saira Condensed","Arial Narrow",sans-serif;color:var(--ink);padding-bottom:3px}
 .card.off img{opacity:.35}
+.card s{position:absolute;right:3px;top:3px;background:#1d7a3e;color:#fff;border-radius:4px;padding:1px 4px 2px;font:700 11px/1 "Saira Condensed","Arial Narrow",sans-serif;text-decoration:none;pointer-events:none}#cards.eng{gap:4px}#cards.eng .card{padding-left:0;padding-right:0;border-width:2px}#cards.eng .card span,#cards.eng .card em{font-size:13px}#cards .card b{white-space:nowrap}#cards.eng .card b{font:700 15px/1.2 "Saira Condensed","Arial Narrow",sans-serif}.card em svg.zu{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:2.4;margin:0;vertical-align:-3px}@media(max-width:350px){#cards .card span,#cards.eng .card span{font-size:12px;letter-spacing:-.02em}#map button{font-size:15px!important}}
 .card em::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:calc(var(--p,0)*100%);background:var(--ink)}
 .card.lost em{background:#f3c9c1}
+#tabs{margin:0 0 6px;padding:3px;gap:2px;grid-auto-columns:auto;grid-auto-flow:column}
+#tabs button{position:relative;min-height:38px;padding:0 4px;font:700 16px/1 "Saira Condensed","Arial Narrow",sans-serif}#tabs.kurz{flex:1 1 auto;margin:-2px 0 0;max-width:220px}#bar #tabs.kurz+#fs{margin-left:-2px}
+#tabs .neu::after{content:"";position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--sig)}
+#cards>p{grid-column:2/-1;align-self:center;margin:0 4px;font-size:15px;line-height:1.35;color:var(--soft)}#cards.zwo>p,#cards.zwo .mod{min-height:0}
+.lp{position:absolute;left:5px;top:3px;height:4px;width:0;max-width:calc(100% - 10px);background:#3f8f4f;border-radius:2px}.lp.rot{background:var(--sig)}
+.pip{position:absolute;left:5px;top:6px;font:700 9px/1 sans-serif;letter-spacing:1px;color:var(--ink)}
+#cargo p{margin:0;padding:3px 4px;font-size:14px;line-height:1.35;color:var(--soft)}#cargo.breit button{flex:1 1 0;white-space:normal}#cargo .no{color:var(--soft)}#cargo [data-b]:not(.no){background:var(--ink);color:#fff}#cargo [data-b]:not(.no) small{color:#c5d0d6}#cargo #b-weg:not(.no),#cargo #b-zeig:not(.no){background:var(--lo);color:var(--ink)}#cargo #b-weg small,#cargo #b-zeig small{color:var(--soft)!important}
 #cargo{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:7px;padding-bottom:1px}
 #cargo button{flex:1 0 auto;min-height:46px;border-radius:10px;background:var(--lo);padding:4px 11px;font-size:14px;line-height:1.2;text-align:left}
 #cargo button small{display:block;font-size:12px;color:var(--soft)}
@@ -173,7 +181,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #pz{position:fixed;left:50%;top:calc(var(--t) + 72px);transform:translateX(-50%);margin:0;background:var(--ink);color:#fff;border-radius:10px;padding:7px 13px;font-size:14px;line-height:1.3;white-space:nowrap;pointer-events:none}
 #pz b{margin-right:6px}#pz:not([hidden])+#say{top:calc(var(--t) + 114px)}
 @media(min-width:820px),(max-height:520px){#cards{grid-template-columns:repeat(var(--m,8),minmax(0,84px));justify-content:center}}
-@media(max-height:520px){#panel{padding-top:5px}#bar{position:absolute;right:calc(100% - 118px - var(--l));left:var(--l);top:8px;flex-direction:column;align-items:flex-start;gap:3px;margin:0}#cards{margin-left:112px;justify-content:start}#bar>div{flex-direction:column;gap:1px}#fs{margin:-6px 0 0 -6px}#cargo{margin-left:112px;margin-bottom:5px}.card img{height:36px}#say{top:calc(var(--t) + 72px)}}
+@media(max-height:520px){#panel{padding-top:5px}#bar{position:absolute;right:calc(100% - 118px - var(--l));left:var(--l);top:8px;flex-direction:column;align-items:flex-start;gap:3px;margin:0}#cards,#panel>#tabs{margin-left:112px;justify-content:start}#panel>#tabs{margin-bottom:4px;width:max-content}#tabs button{min-height:32px;padding:0 14px}#bar>div{flex-direction:column;gap:1px}#fs{margin:-6px 0 0 -6px}#cargo{margin-left:112px;margin-bottom:5px}.card img{height:36px}#say{top:calc(var(--t) + 72px)}}
 </style>
 <div id="game" hidden>
   <div id="top">
@@ -189,6 +197,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
   <div id="tip" hidden></div>
   <div id="panel">
     <div id="bar"><div style="margin-right:auto;flex:none"><div id="cash" class="num">0 $</div><div id="inc" class="num"></div></div><button id="fs" aria-label="Freigaben für Spezialwaffen"><i><svg viewBox="0 0 10 24"><path d="M5 0C7 2.400 7.800 4.800 7.800 7.500V17L10 20.500V23H6.800V24H3.200V23H0V20.500L2.200 17V7.500C2.200 4.800 3 2.400 5 0Z"/></svg></i><i><svg viewBox="0 0 10 24"><path d="M5 0C7 2.400 7.800 4.800 7.800 7.500V17L10 20.500V23H6.800V24H3.200V23H0V20.500L2.200 17V7.500C2.200 4.800 3 2.400 5 0Z"/></svg></i></button></div>
+    <div class="row" id="tabs" role="radiogroup" aria-label="Bereich"></div>
     <div id="cargo" role="radiogroup" aria-label="Ladung" hidden></div>
     <div id="cards"></div>
   </div>
@@ -229,6 +238,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 <script src="data.js"></script>
 <script src="map.js"></script>
 <script src="einsatz.js"></script>
+<script src="fob.js"></script>
+<script src="funk.js"></script>
+<script src="neu.js"></script>
 <script src="sim.js"></script>
 <script src="feldzug.js"></script>
 <script src="models.js"></script>

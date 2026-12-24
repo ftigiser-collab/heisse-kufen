@@ -9,10 +9,10 @@ const { clamp, mix, TAU } = HK, hyp = Math.hypot, R01 = Math.random;
 // foe: Einkommen des einen Gegners gegenüber einem Gefecht mit drei Fraktionen, je Schwierigkeitsgrad
 HK.MODES = {
   zone: { name: 'Zone halten', sh: 'Zone', foe: [.84, .84, .9], txt: 'Drei Fraktionen, eine Zone. Wer die meisten Leute drin hat, sammelt Punkte.' },
-  evak: { name: 'Evakuierung', sh: 'Evakuierung', foe: [1.5, 1.75, 1.95], txt: 'Eingeschlossene Trupps warten auf dich. Lande in ihrer Nähe, dann steigen sie ein.' },
-  konvoi: { name: 'Konvoi schützen', sh: 'Konvoi', foe: [.58, .8, .92], txt: 'Fünf Lkw müssen quer über die Karte. Drei müssen ankommen.' },
-  halten: { name: 'Stellung halten', sh: 'Stellung', foe: [1.35, 1.54, 1.78], txt: 'Deine Leute sind schon da. Halte die Stellung, bis die Zeit um ist.' },
-  traeger: { name: 'Träger versenken', sh: 'Träger', foe: [.56, .64, .8], sea: 1, txt: 'Versenke den gegnerischen Flugzeugträger, bevor deiner sinkt. Nur auf See.' }
+  evak: { name: 'Evakuierung', sh: 'Evakuierung', foe: [1.5, 1.88, 2.02], txt: 'Eingeschlossene Trupps warten auf dich. Lande in ihrer Nähe, dann steigen sie ein.' },
+  konvoi: { name: 'Konvoi schützen', sh: 'Konvoi', eq: [.97, 1.12, .84], foe: [.5, .6, .76], txt: 'Fünf Lkw müssen quer über die Karte. Drei müssen ankommen.' },
+  halten: { name: 'Stellung halten', sh: 'Stellung', foe: [1.35, 1.54, 1.72], txt: 'Deine Leute sind schon da. Halte die Stellung, bis die Zeit um ist.' },
+  traeger: { name: 'Träger versenken', sh: 'Träger', foe: [.56, .8, .9], sea: 1, txt: 'Versenke den gegnerischen Flugzeugträger, bevor deiner sinkt. Nur auf See.' }
 };
 
 HK.lvl = (L, l) => { const i = clamp(Math.floor(l), 0, L.length - 2); return mix(L[i], L[i + 1], clamp(l - i, 0, 1)) };

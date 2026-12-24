@@ -186,7 +186,7 @@ HK.deckEdge = (P, f) => { for (let i = 1; i < P.length; i++) if (f <= P[i][0]) {
 HK.BOAT = { hp: 250, sp: 17, w: ['bac', 'bmis'], val: 80, free: 2, max: 6, name: ['Patrouille', 'Tarantul', 'Gepard'] };
 HK.RIG = { R: 232, r: 58, pay: 4 };
 // Feinabgleich der Fraktionen über das Einkommen, getrennt für Land, See, Großstadt und Skyline
-HK.EVEN = [[.91, 1.06, 1.03], [.975, 1.045, 1], [.95, 1.03, 1.02], [.97, 1.045, .995]];
+HK.EVEN = [[.92, 1.06, 1.02], [.97, 1.055, 1], [.95, 1.05, 1.015], [.965, 1.035, 1.025]];
 // Auf Dächern: wer oben bleibt, wie viele je Fraktion, Reichweite von oben
 HK.ROOF = { stay: { sniper: 1, mg: 1, at: 1, aa: 1 }, cap: 8, reach: 1.25 };
 HK.CAP = 50;       // Köpfe je Fraktion
