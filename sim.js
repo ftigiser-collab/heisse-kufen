@@ -13,7 +13,7 @@ class Sim {
     this.map = o.map; this.time = 0; this.units = []; this.airs = []; this.proj = []; this.wrecks = []; this.ev = []; this.later = [];
     this.goal = o.goal || 100; this.tick = HK.TICK; this.over = null; this.hold = -1; this.leader = -1;
     const Z = this.map.zone; this.hz = { x: Z.x, z: Z.z, tx: Z.x, tz: Z.z, r: 15, t: 0 }; this.moveHZ(true);
-    this.teams = HK.TEAMS.map((T, i) => ({ id: i, money: 620, pts: 0, heads: 0, zh: 0, inc: 1, ai: null, think: 2 + i * 1.3, want: null, cards: {}, up: {}, st: { kills: 0, lost: 0, fly: 0, down: 0, air: 0, med: 0, earn: 0 } }));
+    this.teams = HK.TEAMS.map((T, i) => ({ id: i, money: 620, pts: 0, heads: 0, zh: 0, inc: 1, ai: null, think: 2 + i * 1.3, want: null, fs: HK.FS.start, cards: {}, up: {}, st: { kills: 0, lost: 0, fly: 0, down: 0, air: 0, med: 0, earn: 0 } }));
     this.sea = this.map.sea; for (const T of this.teams) for (const a of HK.fleet(T.id, this.sea)) T.cards[a.id] = { ready: 0, out: 0, down: 0 };
     (o.ai || []).forEach((d, i) => { if (d) { this.teams[i].ai = d; this.teams[i].inc = d.inc } });
     this.calm = (o.ai || []).some(d => d && d.calm); // auf Leicht verbünden sich die Gegner nicht gegen dich
@@ -60,7 +60,7 @@ class Sim {
     this.say(s.t, s.kind === 'cv' ? `${s.name}: Flugdeck getroffen! ${Math.round(s.len / HK.TEMPO)} Sekunden kein Flugbetrieb.` : `${s.name} außer Gefecht!`); if (t === this.me) this.ev.push({ t: 'radio', txt: s.kind === 'cv' ? `Volltreffer! Flugdeck von ${HK.TEAMS[s.t].name} fällt aus.` : `${s.name} von ${HK.TEAMS[s.t].name} außer Gefecht!` }) }
   shipStep(s, dt) { s.wr = (s.wr || 0) - dt; if (s.wr <= 0 && s.off <= 0 && s.wd.length > Math.ceil((1 - s.hp / s.mhp) / .07)) { s.wd.shift(); s.wv++; s.wr = 1.4 } s.tl *= 1 - dt * (s.off > 0 ? 0 : .012); if (s.off > 0) { s.off -= dt; if (s.off <= 0) { s.off = 0; s.hp = s.mhp * .6; this.say(s.t, s.kind === 'cv' ? `${s.name}: Flugdeck wieder klar.` : `${s.name} ist repariert.`) } return } s.hp = Math.min(s.mhp, s.hp + s.mhp * .0022 * dt); if (s.kind === 'esc') this.gunStep(s, dt);
     for (let i = 0; i < 2; i++) { s.cdw[i] -= dt; if (s.cdw[i] > 0) continue; const w = HK.W[s.U.w[i]]; let e = null, b = w.r; for (const a of this.airs) if (a.t !== s.t && !a.boat && a.st !== 'fall' && !a.on && !a.gone) { const d = hyp(a.x - s.x, a.z - s.z); if (d < b) { b = d; e = a } } if (!e && i) for (const u of this.navy) if (u.t !== s.t) { const d = hyp(u.x - s.x, u.z - s.z); if (d < b) { b = d; e = u } } if (!e) { s.cdw[i] = .4; continue } if (this.fire(s, i, e)) s.cdw[i] = w.cd * (.85 + R01() * .3); else s.cdw[i] = .4 } }
-  naval(t, id, li, x, z, free) { const A = HK.A[id], T = this.teams[t], c = this.price(t, id, li), p = this.snap(x, z, id, li), E = this.esc[t]; if (!p || T.money < c && !free) return null; if (!free) T.money -= c; T.st.fly++; const C = T.cards[id], lv = T.up[id] || 0; C.len = A.turn * (1 - .1 * lv); C.ready = this.time + C.len; C.down = 0; const pw = 1 + .1 * lv, W = { ...HK.W[A.w[0]], }; W.d = W.d.map(q => q * pw);
+  naval(t, id, li, x, z, free) { const A = HK.A[id], T = this.teams[t], c = this.price(t, id, li), p = this.snap(x, z, id, li), E = this.esc[t]; if (!p || T.money < c && !free) return null; if (!free) { T.money -= c; T.fs -= A.sw || 0 } T.st.fly++; const C = T.cards[id], lv = T.up[id] || 0; C.len = A.turn * (1 - .1 * lv); C.ready = this.time + C.len; C.down = 0; const pw = 1 + .1 * lv, W = { ...HK.W[A.w[0]], sw: A.sw }; W.d = W.d.map(q => q * pw);
     if (A.act === 'boats') { const n = Math.min(3, Math.max(1, HK.BOAT.max + 1 - this.navy.filter(u => u.t === t).length)); for (let i = 0; i < n; i++) this.later.push({ at: this.time + i * .7, f: () => { if (!this.cv[t].off) this.launchBoat(t, i, p.rig) } }); this.say(t, `${A.name}: ${n > 1 ? n + ' Boote' : 'ein Boot'} zu Wasser.`) }
     else if (A.act === 'art') { for (let i = 0; i < 10; i++) this.later.push({ at: this.time + .4 + i * .7, f: () => { if (E.off > 0) return; const q = R01() * TAU, k = Math.sqrt(R01()) * 13, X = p.x + Math.cos(q) * k, Z = p.z + Math.sin(q) * k; this.shoot(E, W, null, X, this.ground(X, Z), Z) } }); this.say(t, `${A.name}: Feuerauftrag angenommen, zehn Granaten.`) }
     else if (A.act === 'cruise') { this.shoot(E, W, null, p.x, this.ground(p.x, p.z), p.z); this.proj[this.proj.length - 1].ship = p.ship; this.say(t, `${A.name} ist gestartet.`) }
@@ -93,7 +93,9 @@ class Sim {
   }
 
   // ================= Einsatz befehlen
-  can(t, id) { const T = this.teams[t], A = HK.A[id], c = T.cards[id]; return !this.over && A.t === t && !!c && !c.out && c.ready <= this.time && !this.shut(t, id) }
+  can(t, id) { const T = this.teams[t], A = HK.A[id], c = T.cards[id]; return !this.over && A.t === t && !!c && !c.out && c.ready <= this.time && !this.shut(t, id) && this.lack(t, id) <= 0 }
+  // Sekunden, bis genug Freigaben für diese Karte da sind
+  lack(t, id) { const n = HK.A[id].sw - this.teams[t].fs; return n > 1e-6 ? n * HK.FS.t : 0 }
   shut(t, id) { if (!this.sea) return 0; const A = HK.A[id]; return A.deck || A.boat || A.act === 'boats' ? this.cv[t].off : A.act === 'art' || A.act === 'cruise' ? this.esc[t].off : 0 }
   price(t, id, li) { const A = HK.A[id]; return A.cost + (A.load ? A.load[li || 0].c : 0) }
   // Nächste brauchbare Stelle zum angetippten Punkt suchen
@@ -118,7 +120,7 @@ class Sim {
   launch(t, id, li, x, z, free) {
     if (!this.can(t, id)) return null; li = li || 0; if (HK.A[id].role === 'S' && !HK.A[id].boat) return this.naval(t, id, li, x, z, free); const A = HK.A[id], T = this.teams[t], c = this.price(t, id, li); if (T.money < c && !free) return null;
     const p = this.snap(x, z, id, li); if (!p) return null; const L = A.load && A.load[li]; if (L && T.heads + HK.heads(L) > HK.CAP + 4) return null;
-    if (!free) T.money -= c; T.cards[id].out = 1; T.st.fly++;
+    if (!free) { T.money -= c; T.fs -= A.sw || 0 } T.cards[id].out = 1; T.st.fly++;
     const B = this.map.bases[t], lv = T.up[id] || 0, plane = A.role === 'F', D = plane ? 405 : 330;
     // leicht versetzter Anflug, damit nicht alle hintereinander fliegen
     let bx = B.x, bz = B.z; const s = (R01() - .5) * .5, cs = Math.cos(s), sn = Math.sin(s); [bx, bz] = [bx * cs - bz * sn, bx * sn + bz * cs];
@@ -332,14 +334,14 @@ class Sim {
         else if (p.e && p.e.A && !p.e.boat) { this.ev.push({ t: 'boom', x: p.x, y: p.y, z: p.z, s: .9, air: 1 }); this.hurt(p.e, w.d[3], p.t, true, p.src) } else this.boom(p.X, this.ground(p.X, p.Z), p.Z, w, p.t, p.src, p.k === 'torp' ? 2.2 : 0, p.e) } }
     if (this.proj.some(p => p.dead)) this.proj = this.proj.filter(p => !p.dead) }
   boom(x, y, z, w, t, src, sz, direct) { this.ev.push({ t: 'boom', x, y, z, s: sz || clamp(w.sp / 5, .45, 2.6), n: w.small });
-    for (const u of this.units) { if (u.t === t || u.st === 'evac') continue; const d = hyp(u.x - x, u.z - z); if (u.st === 'chute' && u.y - y > 6 || Math.abs(u.y - y) > w.sp + 5 && u !== direct) continue; if (u === direct) this.hurt(u, w.d[CLS[u.cl]], t, true, src); else if (d < w.sp + .8) this.hurt(u, w.d[CLS[u.cl]] * (1 - .65 * d / (w.sp + .8)) * (u.cl === 'i' && u.cov < 1 ? .7 : 1) * (direct ? .6 : 1), t, true, src) }
-    for (const u of this.navy) if (u.t !== t) { const d = hyp(u.x - x, u.z - z); if (u === direct) this.hurt(u, w.d[1], t, true, src); else if (d < w.sp + 3) this.hurt(u, w.d[1] * (1 - .6 * d / (w.sp + 3)) * (direct ? .5 : 1), t, true, src) }
-    for (const a of this.airs) if (a.t !== t && (a.on && !a.home || a.boat) && a.st !== 'fall' && hyp(a.x - x, a.z - z) < w.sp + 3) this.hurt(a, w.d[1] * .7, t, true, src);
+    for (const u of this.units) { if (u.t === t || u.st === 'evac') continue; const d = hyp(u.x - x, u.z - z); if (u.st === 'chute' && u.y - y > 6 || Math.abs(u.y - y) > w.sp + 5 && u !== direct) continue; if (u === direct) this.hurt(u, w.d[CLS[u.cl]], t, true, src, w.sw); else if (d < w.sp + .8) this.hurt(u, w.d[CLS[u.cl]] * (1 - .65 * d / (w.sp + .8)) * (u.cl === 'i' && u.cov < 1 ? .7 : 1) * (direct ? .6 : 1), t, true, src, w.sw) }
+    for (const u of this.navy) if (u.t !== t) { const d = hyp(u.x - x, u.z - z); if (u === direct) this.hurt(u, w.d[1], t, true, src, w.sw); else if (d < w.sp + 3) this.hurt(u, w.d[1] * (1 - .6 * d / (w.sp + 3)) * (direct ? .5 : 1), t, true, src, w.sw) }
+    for (const a of this.airs) if (a.t !== t && (a.on && !a.home || a.boat) && a.st !== 'fall' && hyp(a.x - x, a.z - z) < w.sp + 3) this.hurt(a, w.d[1] * .7, t, true, src, w.sw);
     for (const s of this.ships) if (s.t !== t && !s.off) { const d = this.hullDist(s, x, z); if (d < w.sp + 1) this.hurtShip(s, w.d[2] * (1 - .5 * d / (w.sp + 1)), t, x, z, w.proj === 'torp') } }
-  hurt(e, n, t, exp, src) {
+  hurt(e, n, t, exp, src, sw) {
     if (e.ship) { const p = src && src.x !== undefined ? src : e; this.hurtShip(e, n, t, e.x + (p.x - e.x) * .12 + (R01() - .5) * 30, e.z + (p.z - e.z) * .12 + (R01() - .5) * 30); return }
     if (e.gone || e.st === 'fall' || (e.A && e.hp <= 0)) return; if (e.st === 'down') { e.dt -= n * .12; return }
-    if (!(n > 0)) return; e.hp -= n; e.hitT = this.time; if (e.hp > 0) return; const bonus = t >= 0 && e.t === this.leader ? 1.5 : 1, T = t >= 0 ? this.teams[t] : null; if (T) T.st.kills++; this.teams[e.t].st.lost++;
+    if (!(n > 0)) return; e.hp -= n; e.hitT = this.time; if (e.hp > 0) return; const bonus = (t >= 0 && e.t === this.leader ? 1.5 : 1) * (sw || src && src.A && src.A.sw ? HK.FS.pay : 1), T = t >= 0 ? this.teams[t] : null; if (T) T.st.kills++; this.teams[e.t].st.lost++;
     if (e.A) { if (T) this.earn(t, Math.round(e.cost * .3 * bonus), 'Abschuss', e.x, e.z); this.teams[e.t].st.down++; e.st = 'fall'; e.tm = 0; e.on = false; e.rope = 0; this.ev.push({ t: 'shot', a: e }); if (e.boat) { this.back(e, true); this.boom(e.x, e.y, e.z, { d: [30, 40, 20, 0], sp: 5 }, -1, null, 2); this.say(e.t, `${e.A.name} ist gesunken!`) } else this.say(e.t, `${e.A.name}: Mayday, wir gehen runter!`); if (t === this.me) this.ev.push({ t: 'radio', txt: `${e.A.name} abgeschossen!`, good: 1 });
       for (const u of this.units) if (u.st === 'evac' && u.car === e) { u.st = 'down'; u.dt = 30 } return }
     if (T) this.earn(t, e.U.val * .75 * bonus, 'Treffer', e.x, e.z);
@@ -396,7 +398,7 @@ class Sim {
 
   // ================= Schritt
   step(dt) {
-    if (this.over) this.after = (this.after || 0) + dt; this.time += dt; if (!this.over) this.score(dt);
+    if (this.over) this.after = (this.after || 0) + dt; this.time += dt; if (!this.over) { this.score(dt); for (const T of this.teams) T.fs = Math.min(HK.FS.max, T.fs + dt / HK.FS.t) }
     if (this.later.length) { const L = this.later; this.later = []; for (const l of L) if (l.at <= this.time) l.f(); else this.later.push(l) }
     for (const s of this.ships) this.shipStep(s, dt); if (this.sea) this.navyStep(dt); if (this.subs.length) { for (const u of this.subs) this.subStep(u, dt); this.subs = this.subs.filter(u => !u.gone) }
     for (const a of this.airs) { if (a.st === 'fall') this.fall(a, dt); else if (a.boat) { this.boat(a, dt); continue } else if (a.plane && !a.hov) this.plane(a, dt); else this.heli(a, dt); if (a.gone || a.st === 'fall') continue;

@@ -93,6 +93,14 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #tabs{flex:0 1 268px;margin:0;padding:3px;gap:2px}
 #tabs button{min-height:40px;font-size:13px;letter-spacing:-.02em;padding:0 2px}
 #tabs{grid-auto-columns:auto}
+#fs{flex:none;display:flex;gap:4px;align-items:center;min-height:44px;padding:0 5px;margin-right:2px}
+#fs i{position:relative;display:block;width:11px;height:27px;--v:0%}
+#fs svg{position:absolute;inset:0;width:100%;height:100%;stroke:none;fill:#c3ced4}
+#fs i::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#7d8d96 var(--v),transparent var(--v));clip-path:polygon(50% 0,70% 14%,78% 31%,78% 71%,100% 85%,100% 96%,68% 96%,68% 100%,32% 100%,32% 96%,0 96%,0 85%,22% 71%,22% 31%,30% 14%)}
+#fs i.on::after{background:var(--sig)}
+#fs.no i{animation:nein .5s}@keyframes nein{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.card u{position:absolute;left:4px;top:4px;display:flex;gap:2px;pointer-events:none}.card u svg{width:7px;height:17px;stroke:none;fill:var(--sig)}
+.card em svg{width:6px;height:14px;stroke:none;fill:var(--ink);margin-right:4px;vertical-align:-2px}.card.off u svg{fill:#7d8d96}.card em small{font:inherit}
 #cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(66px,1fr);gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--r)*-1) 0 calc(var(--l)*-1);padding:2px var(--r) 2px var(--l)}
 #cards::-webkit-scrollbar{display:none}
 .card{position:relative;background:var(--lo);border-radius:11px;overflow:hidden;padding:0 3px 5px;text-align:center;touch-action:pan-x;outline-offset:-3px;border:2.5px solid transparent;max-width:112px}
@@ -137,7 +145,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
   <div id="side"><button id="bRide" hidden><svg viewBox="0 0 24 24"><path d="M4 5h15M11.500 5v4M5 14c0-3 3-5 6-5h2c3 0 5 2 5 5v1H5zM18 13h4M7 19h11"/></svg><span id="rideT">Mitfliegen</span></button><span style="margin-left:auto"><button id="bShip" aria-label="Zum Flugzeugträger" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M12 8v13M12 8a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8 11h8M4 14c0 4 3.500 7 8 7s8-3 8-7"/></svg></button><button id="bAuto" aria-pressed="false">Auto</button><span id="time"><button id="bPause" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 24 24"><path id="pIcon" d="M8 5v14M16 5v14" stroke-width="3.4"/></svg></button><button id="bSpeed" aria-label="Tempo">1×</button></span></span></div>
   <div id="tip" hidden></div>
   <div id="panel">
-    <div id="bar"><div style="margin-right:auto"><div id="cash" class="num">0 $</div><div id="inc" class="num"></div></div><div class="row" id="tabs" role="tablist"><button role="tab" id="tab-T" data-k="T" aria-checked="true">Transport</button><button role="tab" id="tab-K" data-k="K" aria-checked="false">Kampf</button><button role="tab" id="tab-F" data-k="F" aria-checked="false">Jets</button><button role="tab" id="tab-S" data-k="S" aria-checked="false" hidden>Marine</button></div></div>
+    <div id="bar"><div style="margin-right:auto;flex:none"><div id="cash" class="num">0 $</div><div id="inc" class="num"></div></div><button id="fs" aria-label="Freigaben für Spezialwaffen"><i><svg viewBox="0 0 10 24"><path d="M5 0C7 2.400 7.800 4.800 7.800 7.500V17L10 20.500V23H6.800V24H3.200V23H0V20.500L2.200 17V7.500C2.200 4.800 3 2.400 5 0Z"/></svg></i><i><svg viewBox="0 0 10 24"><path d="M5 0C7 2.400 7.800 4.800 7.800 7.500V17L10 20.500V23H6.800V24H3.200V23H0V20.500L2.200 17V7.500C2.200 4.800 3 2.400 5 0Z"/></svg></i></button><div class="row" id="tabs" role="tablist"><button role="tab" id="tab-T" data-k="T" aria-checked="true">Transport</button><button role="tab" id="tab-K" data-k="K" aria-checked="false">Kampf</button><button role="tab" id="tab-F" data-k="F" aria-checked="false">Jets</button><button role="tab" id="tab-S" data-k="S" aria-checked="false" hidden>Marine</button></div></div>
     <div id="cargo" role="radiogroup" aria-label="Ladung" hidden></div>
     <div id="cards"></div>
   </div>

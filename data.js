@@ -101,7 +101,7 @@ HK.A = {
   tomcat:  { t: 0, name: 'Tomcat', role: 'F', only: 'sea', deck: 1, hp: 380, sp: 108, cost: 330, turn: 18, fl: 2, w: ['aam'], act: 'cap', stay: 24, ammo: 5, txt: 'Schwenkflügler vom Trägerdeck. Räumt den Luftraum über dem Ziel.' },
   falcon:  { t: 0, name: 'Falcon', role: 'F', only: 'land', hp: 330, sp: 105, cost: 320, turn: 28, fl: 2, w: ['aam'], act: 'cap', stay: 24, ammo: 4, txt: 'Jagdflugzeug. Räumt den Luftraum über dem Ziel.' },
   hercules:{ t: 0, name: 'Hercules', role: 'F', hp: 700, sp: 62, cost: 620, turn: 38, fl: 2, w: [], act: 'drop', load: [{ n: 'Fallschirmjäger', g: { rifle: 9, mg: 3, at: 3, medic: 1 }, c: 0 }, { n: 'Zwei Geländewagen', g: { rifle: 4 }, v: ['jeep', 'jeep'], c: 30 }], txt: 'Setzt Truppen und Fahrzeuge am Fallschirm ab. Braucht keinen Landeplatz.' },
-  spectre: { t: 0, name: 'Spectre', role: 'F', hp: 680, sp: 58, cost: 720, turn: 48, fl: 2, w: ['bofors', 'how105'], act: 'orbit', stay: 26, txt: 'Kreist über dem Ziel und feuert zur Seite. Hilflos gegen Jäger.' },
+  spectre: { t: 0, name: 'Spectre', role: 'F', hp: 680, sp: 58, cost: 720, turn: 48, fl: 2, w: ['bofors', 'how105'], act: 'orbit', stay: 20, txt: 'Kreist über dem Ziel und feuert zur Seite. Hilflos gegen Jäger.' },
   // ---- Karsk
   hoplite: { t: 1, name: 'Hoplite', role: 'T', hp: 250, sp: 44, cost: 170, turn: 12, fl: 1, R: 7, w: [], load: [L.s6, L.j6, L.f6], txt: 'Alter, zäher Kleintransporter.' },
   helix:   { t: 1, name: 'Helix', role: 'T', hp: 440, sp: 44, cost: 270, turn: 16, fl: 1, R: 8, w: ['door'], load: [L.s8, L.j8, { n: 'Geländewagen am Haken', g: {}, v: ['jeep'], sling: 1, c: 60 }], txt: 'Zwei Rotoren übereinander, kein Heckrotor. Passt in kleine Lücken.' },
@@ -114,7 +114,7 @@ HK.A = {
   frog:    { t: 1, name: 'Frogfoot', role: 'F', deck: 1, hp: 600, sp: 82, cost: 380, turn: 30, fl: 2, w: ['rockets'], act: 'rock', txt: 'Erdkampfflugzeug mit ganzen Raketensalven.' },
   fulcrum: { t: 1, name: 'Fulcrum', role: 'F', deck: 1, hp: 350, sp: 105, cost: 320, turn: 28, fl: 2, w: ['aam'], act: 'cap', stay: 24, ammo: 4, txt: 'Jagdflugzeug. Räumt den Luftraum über dem Ziel.' },
   candid:  { t: 1, name: 'Candid', role: 'F', hp: 760, sp: 70, cost: 700, turn: 42, fl: 2, w: [], act: 'drop', load: [{ n: 'Luftlandepanzer + Trupp', g: { rifle: 5, at: 2 }, v: ['apc'], c: 0 }, { n: 'Fallschirmjäger', g: { rifle: 11, mg: 3, at: 3, medic: 1 }, c: -30 }], txt: 'Vierstrahliger Transporter. Wirft gepanzerte Fahrzeuge am Fallschirm ab.' },
-  fencer:  { t: 1, name: 'Fencer', role: 'F', hp: 420, sp: 98, cost: 480, turn: 36, fl: 2, w: ['bombs'], act: 'bomb', txt: 'Bomber. Fünf schwere Bomben in einer Reihe.' },
+  fencer:  { t: 1, name: 'Fencer', role: 'F', hp: 420, sp: 98, cost: 480, turn: 36, fl: 2, w: ['bombs'], act: 'bomb', nb: 4, txt: 'Bomber. Vier schwere Bomben in einer Reihe.' },
   // ---- Falkenried
   gazelle: { t: 2, name: 'Gazelle', role: 'T', hp: 180, sp: 54, cost: 110, turn: 9, fl: 1, R: 6, w: [], load: [L.s3, L.j3, { n: 'Spähtrupp', g: { rifle: 2, medic: 1 }, c: -10 }], txt: 'Winzig und billig, dreht im Handumdrehen um.' },
   huey:    { t: 2, name: 'Huey', role: 'T', hp: 330, sp: 42, cost: 185, turn: 11, fl: 1, R: 8, w: ['door'], load: [L.s8, L.j8, L.f8], txt: 'Der Teppichklopfer. Günstig, schnell wieder da, Bordschützen an den Türen.' },
@@ -150,6 +150,9 @@ HK.A = {
 for (const k in HK.A) HK.A[k].id = k;
 HK.fleet = (t, sea) => Object.values(HK.A).filter(a => a.t === t && (sea === undefined || !a.only || a.only === (sea ? 'sea' : 'land')));
 for (const a of Object.values(HK.A)) if ('TKM'.includes(a.role)) a.deck = 1;
+// Spezialwaffen: jeder schwere Schlag kostet Freigaben (sw). Der Vorrat ist klein, wächst langsam und gilt für alle Fraktionen gleich
+HK.FS = { max: 2, start: 1, t: 74, pay: .5 };   // t in Simulationssekunden, pay: Anteil am Abschussgeld
+for (const a of Object.values(HK.A)) a.sw = a.act === 'orbit' ? 2 : ['art', 'cruise', 'sub', 'bomb', 'cluster', 'gun'].includes(a.act) ? 1 : 0;
 HK.heads = l => l ? Object.entries(l.g).reduce((s, [k, n]) => s + n * HK.U[k].k, 0) + (l.v || []).reduce((s, v) => s + HK.U[v].k, 0) : 0;
 
 // Schwierigkeitsgrade: Einkommen und Bedenkzeit der beiden Gegner
@@ -182,7 +185,7 @@ HK.deckEdge = (P, f) => { for (let i = 1; i < P.length; i++) if (f <= P[i][0]) {
 HK.BOAT = { hp: 250, sp: 17, w: ['bac', 'bmis'], val: 80, free: 2, max: 6, name: ['Patrouille', 'Tarantul', 'Gepard'] };
 HK.RIG = { R: 232, r: 58, pay: 4 };
 // Feinabgleich der Fraktionen über das Einkommen, getrennt für Land, See, Großstadt und Skyline
-HK.EVEN = [[.91, 1.06, 1.03], [.99, .965, 1.04], [.95, 1.03, 1.02], [1, .995, 1]];
+HK.EVEN = [[.91, 1.06, 1.03], [.975, 1.045, 1], [.95, 1.03, 1.02], [.97, 1.045, .995]];
 // Auf Dächern: wer oben bleibt, wie viele je Fraktion, Reichweite von oben
 HK.ROOF = { stay: { sniper: 1, mg: 1, at: 1, aa: 1 }, cap: 8, reach: 1.25 };
 HK.CAP = 50;       // Köpfe je Fraktion

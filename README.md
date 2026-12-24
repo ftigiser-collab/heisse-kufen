@@ -9,6 +9,7 @@
 - **Anlanden:** Soldaten kommen nur aus der Luft: landen, abseilen, Fallschirm. Fahrzeuge per Außenlast, Frachtraum oder Luftkissenboot.
 - **Hochhäuser** (Großstadt, Skyline): Dächer mit Ring sind Landeplätze. Scharfschützen, MG, Panzer- und Flugabwehr bleiben oben, der Rest geht durchs Treppenhaus nach unten.
 - **Marine** (Insel, Golf, Eismeer, Skyline): Flugzeugträger mit sichtbaren Schäden, Zerstörer, Schnellboote, U-Boote, Marschflugkörper. Bohrinseln bringen Geld.
+- **Spezialwaffen:** Bomber, Warthog, Schiffsartillerie, Marschflugkörper und U-Boote kosten eine Freigabe, Spectre zwei. Alle 100 Sekunden kommt eine neue, höchstens zwei auf Vorrat, für alle Fraktionen gleich. Abschüsse damit bringen das halbe Geld.
 - **Lagekarte:** ganz herauszoomen. Truppen, Fluggerät, Schiffe und Flugabwehr erscheinen als Symbole.
 - **Pause:** Das Gefecht hält an, umsehen und neue Aufträge erteilen geht weiter.
 
@@ -26,7 +27,7 @@ Reines HTML und JavaScript ohne Build-Schritt.
 
 | Datei | Inhalt |
 |---|---|
-| `data.js` | Fraktionen, Waffen, Einheiten, Maschinen, Karten, Spieltempo (`HK.TEMPO`) |
+| `data.js` | Fraktionen, Waffen, Einheiten, Maschinen, Karten, Spieltempo (`HK.TEMPO`), Freigaben für Spezialwaffen (`HK.FS`) |
 | `map.js` | Kartengenerator: Gelände, Flüsse, Inseln, Stadt |
 | `sim.js` | Regeln, Flugverhalten, Gefecht, Computergegner; läuft auch ohne Grafik |
 | `models.js` | alle 3D-Modelle, vollständig im Code erzeugt |
