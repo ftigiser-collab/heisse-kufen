@@ -191,6 +191,8 @@ HK.ROOF = { stay: { sniper: 1, mg: 1, at: 1, aa: 1 }, cap: 8, reach: 1.25 };
 HK.CAP = 50;       // Köpfe je Fraktion
 // Spieltempo: 1 wäre Echtzeit der Simulation. Alle Sekundenangaben in der Anzeige rechnen das heraus
 HK.TEMPO = .74;
+// Anflugwege in Metern: Start außerhalb, Zielstrecke der Hubschrauber (Land, See), Endanflug, Wendepunkt der Jets
+HK.WEG = { heli: 430, jet: 480, land: 570, see: 390, v: 44, ip: 285 };
 HK.TICK = 1.7;       // Sekunden je Zonenwertung
 // Einträge für den Hangar, keine Karten
 HK.CVA = ['Atomträger mit Dampfkatapult. Hier starten und landen deine Maschinen.', 'Schwerer Flugdeckkreuzer mit Sprungschanze und großer Insel.', 'Träger mit zwei Inseln und Sprungschanze, Heimat der Harrier.'].map((txt, t) => ({ id: 'cv' + t, t, name: HK.CV.name[t], role: 'C', hp: HK.CV.hp, txt }));

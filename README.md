@@ -7,6 +7,7 @@
 ## Spielprinzip
 - **Punkte:** Wer die meisten Leute in der Zone hat, bekommt Punkte. In der orangen Hot Zone zählt jeder doppelt. Ziel 60, 100 oder 150 Punkte.
 - **Anlanden:** Soldaten kommen nur aus der Luft: landen, abseilen, Fallschirm. Fahrzeuge per Außenlast, Frachtraum oder Luftkissenboot.
+- **Anflugwege:** Die Maschinen kommen von weit draußen, fliegen einen Bogen über die Flanke und wählen den Weg mit der wenigsten Flugabwehr. Die Lagekarte zeigt die geplante Route.
 - **Hochhäuser** (Großstadt, Skyline): Dächer mit Ring sind Landeplätze. Scharfschützen, MG, Panzer- und Flugabwehr bleiben oben, der Rest geht durchs Treppenhaus nach unten.
 - **Marine** (Insel, Golf, Eismeer, Skyline): Flugzeugträger mit sichtbaren Schäden, Zerstörer, Schnellboote, U-Boote, Marschflugkörper. Bohrinseln bringen Geld.
 - **Spezialwaffen:** Bomber, Warthog, Schiffsartillerie, Marschflugkörper und U-Boote kosten eine Freigabe, Spectre zwei. Alle 100 Sekunden kommt eine neue, höchstens zwei auf Vorrat, für alle Fraktionen gleich. Abschüsse damit bringen das halbe Geld.
@@ -27,7 +28,7 @@ Reines HTML und JavaScript ohne Build-Schritt.
 
 | Datei | Inhalt |
 |---|---|
-| `data.js` | Fraktionen, Waffen, Einheiten, Maschinen, Karten, Spieltempo (`HK.TEMPO`), Freigaben für Spezialwaffen (`HK.FS`) |
+| `data.js` | Fraktionen, Waffen, Einheiten, Maschinen, Karten, Spieltempo (`HK.TEMPO`), Freigaben für Spezialwaffen (`HK.FS`), Länge der Anflugwege (`HK.WEG`) |
 | `map.js` | Kartengenerator: Gelände, Flüsse, Inseln, Stadt |
 | `sim.js` | Regeln, Flugverhalten, Gefecht, Computergegner; läuft auch ohne Grafik |
 | `models.js` | alle 3D-Modelle, vollständig im Code erzeugt |
