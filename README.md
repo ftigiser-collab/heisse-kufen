@@ -1,0 +1,40 @@
+# Heiße Kufen
+
+3D-Autobattler fürs Handy, Ableger des Hubschrauberspiels Kufenkuss. Du wählst Maschine, Ladung und Landezone, den Rest macht die Truppe. Drei Fraktionen kämpfen gleichzeitig um eine Control Zone mit wandernder Hot Zone.
+
+**Spielen:** https://ftigiser-collab.github.io/heisse-kufen/ (sobald GitHub Pages aktiv ist). Installierbar und offline spielbar.
+
+## Spielprinzip
+- **Punkte:** Wer die meisten Leute in der Zone hat, bekommt Punkte. In der orangen Hot Zone zählt jeder doppelt. Ziel 60, 100 oder 150 Punkte.
+- **Anlanden:** Soldaten kommen nur aus der Luft: landen, abseilen, Fallschirm. Fahrzeuge per Außenlast, Frachtraum oder Luftkissenboot.
+- **Hochhäuser** (Großstadt, Skyline): Dächer mit Ring sind Landeplätze. Scharfschützen, MG, Panzer- und Flugabwehr bleiben oben, der Rest geht durchs Treppenhaus nach unten.
+- **Marine** (Insel, Golf, Eismeer, Skyline): Flugzeugträger mit sichtbaren Schäden, Zerstörer, Schnellboote, U-Boote, Marschflugkörper. Bohrinseln bringen Geld.
+- **Lagekarte:** ganz herauszoomen. Truppen, Fluggerät, Schiffe und Flugabwehr erscheinen als Symbole.
+- **Pause:** Das Gefecht hält an, umsehen und neue Aufträge erteilen geht weiter.
+
+## Bedienung
+| | Handy | PC |
+|---|---|---|
+| Karte schieben, zoomen, drehen | ein Finger, zwei Finger | ziehen, Mausrad |
+| Einsatz | Maschine antippen, dann Ziel antippen, oder Karte direkt aufs Ziel ziehen | ebenso |
+| Lagekarte | ganz herauszoomen, Antippen führt zurück | ebenso oder M |
+| Pause | Taste neben dem Tempo | Leertaste |
+| Menü | Taste oben rechts | Esc |
+
+## Aufbau
+Reines HTML und JavaScript ohne Build-Schritt.
+
+| Datei | Inhalt |
+|---|---|
+| `data.js` | Fraktionen, Waffen, Einheiten, Maschinen, Karten, Spieltempo (`HK.TEMPO`) |
+| `map.js` | Kartengenerator: Gelände, Flüsse, Inseln, Stadt |
+| `sim.js` | Regeln, Flugverhalten, Gefecht, Computergegner; läuft auch ohne Grafik |
+| `models.js` | alle 3D-Modelle, vollständig im Code erzeugt |
+| `view.js` | Darstellung, Effekte, Kamera, Ton |
+| `karte.js` | Lagekarte mit Symbolen |
+| `ui.js` | Menü, Bedienung, Hangar |
+| `sw.js` | Offline-Cache; **`VERSION` bei jedem Update ändern**, sonst bleiben Geräte auf dem alten Stand |
+
+Automatische Testgefechte: `node test/gefechte.js 12` oder für eine Karte `node test/gefechte.js 12 stadt`.
+
+Verwendet: [three.js](https://threejs.org) r159 (MIT), Schriften B612 und Saira Condensed (SIL Open Font License).

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Heiße Kufen</title>
+<meta name="description" content="Heiße Kufen ist ein 3D-Autobattler für das Handy, ein Ableger des Hubschrauberspiels Kufenkuss. Man wählt Hubschrauber und Flugzeuge samt Ladung, tippt einen Landeplatz auf der Karte an, und die abgesetzten Truppen kämpfen von selbst um eine Control Zone mit wandernder Hot Zone. Drei erfundene Fraktionen mit eigenen Fuhrparks und Flugzeugträgern, acht Karten mit Seegebieten und Großstadt, Dachlandungen, Lagekarte mit Symbolen, Verfolgerkamera und Hangar. Helle Bedienleiste, 3D-Gelände im Abendlicht. King of the Hill, Strategie.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#93bcd6">
+<link rel="stylesheet" href="lib/schriften.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Heiße Kufen">
+<style>
+:root{color-scheme:light;--ink:#15212b;--soft:#55636e;--paper:#fff;--lo:#e9edef;--line:#d5dce0;--sig:#d9311b;--hot:#ff7a12;--n:#1f7fe0;--k:#dd3a22;--f:#d89a00;
+--t:max(10px,env(safe-area-inset-top,0px));--b:max(10px,env(safe-area-inset-bottom,0px));--l:max(12px,env(safe-area-inset-left,0px));--r:max(12px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#a9b9ad;color:var(--ink);font:16px/1.4 B612,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+b,.num{font-variant-numeric:tabular-nums}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.t0{--c:var(--n)}.t1{--c:var(--k)}.t2{--c:var(--f)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#karte{position:fixed;inset:0;width:100%;height:100%;display:none;pointer-events:none}
+#title{position:fixed;top:calc(var(--t) + 8px);left:var(--l);right:var(--r);color:#fff;text-shadow:0 2px 18px rgba(10,20,20,.55);pointer-events:none}
+#title h1{margin:0;font-size:clamp(40px,12.5vw,68px);line-height:1;letter-spacing:-.03em}
+#title p{margin:6px 0 0;font-size:16px;text-shadow:0 1px 6px rgba(10,20,20,.8)}
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);max-height:calc(100% - var(--t));overflow-y:auto;background:var(--paper);border-radius:20px 20px 0 0;padding:14px var(--r) calc(var(--b) + 4px) var(--l)}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--lo);border-radius:12px;padding:4px;margin:0 0 8px}
+.row button{min-height:44px;border-radius:9px;font-size:15px;padding:0 4px;line-height:1.15}
+.row button[aria-checked=true]{background:var(--ink);color:#fff}
+#fac{background:none;padding:0;gap:8px}
+#fac button{min-height:62px;border-radius:12px;background:var(--lo);font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+#fac button::before{content:"";width:34px;height:12px;border-radius:3px;background:var(--c)}
+#fac button[aria-checked=true]{background:var(--ink);color:#fff}
+#map{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+#menu .row button{min-height:42px}#menu #fac button{min-height:60px}
+#about{margin:2px 0 8px;font-size:15px;color:var(--soft);min-height:2.8em}
+.acts{display:flex;gap:8px;margin-top:12px}
+.acts button{flex:1 1 0;min-height:52px;border-radius:12px;background:var(--lo);font-size:16px;padding:0 8px;line-height:1.15}
+.acts .main{background:var(--sig);color:#fff;font-weight:700;flex-grow:1.7;position:relative;overflow:hidden}
+#load{position:absolute;left:0;bottom:0;height:5px;width:0;background:#fff;opacity:.75;transition:width .2s}
+</style>
+<canvas id="view" tabindex="0" aria-label="3D-Gefechtsfeld"></canvas>
+<canvas id="karte" aria-hidden="true"></canvas>
+<header id="title"><h1>Heiße Kufen</h1><p>Du wählst die Landezone. Den Rest macht die Truppe.</p></header>
+<section id="menu" class="sheet" aria-label="Einsatz einstellen">
+  <div class="row" id="fac" role="radiogroup" aria-label="Fraktion">
+    <button role="radio" class="t0" id="fac-0" data-k="0" aria-checked="true">Nordstern</button><button role="radio" class="t1" id="fac-1" data-k="1" aria-checked="false">Karsk</button><button role="radio" class="t2" id="fac-2" data-k="2" aria-checked="false">Falkenried</button>
+  </div>
+  <p id="about">Schnelle, moderne Flotte: Kipprotor, fliegender Kran, Panzerjäger.</p>
+  <div class="row" id="map" role="radiogroup" aria-label="Karte"><button role="radio" id="map-tal" data-k="tal" aria-checked="true">Flusstal</button><button role="radio" id="map-wueste" data-k="wueste" aria-checked="false">Wadi</button><button role="radio" id="map-winter" data-k="winter" aria-checked="false">Winterpass</button><button role="radio" id="map-stadt" data-k="stadt" aria-checked="false">Großstadt</button><button role="radio" id="map-insel" data-k="insel" aria-checked="false">Insel</button><button role="radio" id="map-golf" data-k="golf" aria-checked="false">Golf</button><button role="radio" id="map-eis" data-k="eis" aria-checked="false">Eismeer</button><button role="radio" id="map-skyline" data-k="skyline" aria-checked="false">Skyline</button></div>
+  <div class="row" id="dif" role="radiogroup" aria-label="Gegner"><button role="radio" id="dif-0" data-k="0" aria-checked="true">Leicht</button><button role="radio" id="dif-1" data-k="1" aria-checked="false">Mittel</button><button role="radio" id="dif-2" data-k="2" aria-checked="false">Schwer</button></div>
+  <div class="row" id="len" role="radiogroup" aria-label="Länge"><button role="radio" id="len-60" data-k="60" aria-checked="false">60 Punkte</button><button role="radio" id="len-100" data-k="100" aria-checked="true">100 Punkte</button><button role="radio" id="len-150" data-k="150" aria-checked="false">150 Punkte</button></div>
+  <div class="acts"><button id="bHangar">Hangar</button><button class="main" id="bStart">Einsatz starten<span id="load"></span></button></div>
+</section>
+
+<style>
+#top{position:fixed;top:var(--t);left:var(--l);right:var(--r);display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+#score{flex:1;max-width:440px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:rgba(255,255,255,.93);border-radius:12px;overflow:hidden}
+#score div{position:relative;padding:5px 8px 9px 10px;font-size:12px;line-height:1.25;color:var(--soft);white-space:nowrap;overflow:hidden}
+#score div+div{border-left:1px solid var(--line)}
+#score b{display:block;font-size:22px;line-height:1.05;color:var(--ink)}
+#score .r{position:absolute;right:8px;bottom:10px;display:flex;gap:3px}#score .r u{width:7px;height:9px;border-radius:1px 1px 0 0;background:var(--c);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%)}
+#score i{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--c);transition:width .5s}
+#score div::before{content:"";position:absolute;right:8px;top:9px;width:10px;height:10px;border-radius:2px;background:var(--c)}
+#score .hold{background:color-mix(in srgb,var(--c) 22%,#fff)}
+.sq{pointer-events:auto;flex:none;width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.93);display:grid;place-items:center}
+.sq svg{width:22px;height:22px}
+#say{position:fixed;left:50%;top:calc(var(--t) + 76px);transform:translateX(-50%);width:max-content;max-width:min(92vw,460px);text-align:center;color:#fff;font-size:15px;line-height:1.35;text-shadow:0 1px 3px rgba(8,16,18,.95),0 0 14px rgba(8,16,18,.7);pointer-events:none;transition:opacity .35s}
+#tip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--ph,210px) + 62px);width:max-content;max-width:min(88vw,400px);background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-size:15px;text-align:center;pointer-events:none}
+.lab{position:fixed;left:0;top:0;pointer-events:none;white-space:nowrap;font-size:13px;line-height:1.25;border-radius:8px;padding:4px 9px;will-change:transform}
+#lz{background:#fff;color:var(--ink);text-align:center}#lz b{display:block;font-size:15px}
+#lz.hotz{background:var(--sig);color:#fff}
+#hzl{background:var(--hot);color:#271300;font-weight:700}
+.pop{position:fixed;left:0;top:0;pointer-events:none;color:#fff;font-weight:700;font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.9);animation:pop 1.3s ease-out forwards}
+@keyframes pop{0%{margin-top:0;opacity:0}15%{opacity:1}100%{margin-top:-44px;opacity:0}}
+#panel{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);padding:8px var(--r) var(--b) var(--l);border-radius:16px 16px 0 0}
+#bar{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+#cash{font-size:21px;font-weight:700;line-height:1;white-space:nowrap}
+#inc{font-size:12px;color:var(--soft);line-height:1.2;white-space:nowrap;margin-top:3px}
+#tabs{flex:0 1 268px;margin:0;padding:3px;gap:2px}
+#tabs button{min-height:40px;font-size:13px;letter-spacing:-.02em;padding:0 2px}
+#tabs{grid-auto-columns:auto}
+#cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(66px,1fr);gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--r)*-1) 0 calc(var(--l)*-1);padding:2px var(--r) 2px var(--l)}
+#cards::-webkit-scrollbar{display:none}
+.card{position:relative;background:var(--lo);border-radius:11px;overflow:hidden;padding:0 3px 5px;text-align:center;touch-action:pan-x;outline-offset:-3px;border:2.5px solid transparent;max-width:112px}
+.card img{display:block;width:100%;height:46px;object-fit:contain;pointer-events:none}
+.card span{display:block;font:700 14px/1.15 "Saira Condensed","Arial Narrow",sans-serif;white-space:nowrap;overflow:hidden}
+.card b{font-size:14px;line-height:1.2}
+.card.poor b{color:var(--sig)}.card.poor img{opacity:.55}
+.card[aria-pressed=true]{background:#fff;border-color:var(--sig)}
+.card em{position:absolute;left:0;right:0;bottom:0;height:26px;background:#cfd7db;display:grid;place-items:center;font:700 14px/1 "Saira Condensed","Arial Narrow",sans-serif;color:var(--ink);padding-bottom:3px}
+.card.off img{opacity:.35}
+.card em::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:calc(var(--p,0)*100%);background:var(--ink)}
+.card.lost em{background:#f3c9c1}
+#cargo{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:7px;padding-bottom:1px}
+#cargo button{flex:1 0 auto;min-height:46px;border-radius:10px;background:var(--lo);padding:4px 11px;font-size:14px;line-height:1.2;text-align:left}
+#cargo button small{display:block;font-size:12px;color:var(--soft)}
+#cargo button[aria-checked=true]{background:var(--ink);color:#fff}#cargo button[aria-checked=true] small{color:#c5d0d6}
+#side{position:fixed;left:var(--l);right:var(--r);bottom:calc(var(--ph,210px) + 8px);display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;gap:8px}
+#side button{pointer-events:auto;min-height:44px;border-radius:12px;background:rgba(255,255,255,.93);padding:0 14px;font-size:15px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+#side svg{width:20px;height:20px}
+#side .on{background:var(--ink);color:#fff}
+#side>span{display:flex;gap:8px;flex:none}#bRide{flex:0 1 auto;min-width:0}#bRide svg{flex:none}#rideT{overflow:hidden;text-overflow:ellipsis}
+#time{display:flex;background:rgba(255,255,255,.93);border-radius:12px;overflow:hidden}
+#side #time button{background:none;border-radius:0;padding:0 12px;min-width:44px;justify-content:center}
+#side #time button+button{border-left:1px solid var(--line);padding:0 11px}
+#side #time #bPause.on{background:var(--sig);color:#fff}
+@media(max-width:400px){#side,#side>span{gap:6px}#side button{padding:0 11px}#side #time button+button{padding:0 9px}}
+@media(max-width:375px){#side button{padding:0 9px;gap:5px;font-size:14px}#side #time button{padding:0 8px;min-width:40px}}
+#pz{position:fixed;left:50%;top:calc(var(--t) + 72px);transform:translateX(-50%);margin:0;background:var(--ink);color:#fff;border-radius:10px;padding:7px 13px;font-size:14px;line-height:1.3;white-space:nowrap;pointer-events:none}
+#pz b{margin-right:6px}#pz:not([hidden])+#say{top:calc(var(--t) + 114px)}
+@media(min-width:820px),(max-height:520px){#tabs{display:none}#cards{justify-content:center;grid-auto-columns:minmax(68px,84px)}}
+@media(max-height:520px){#panel{padding-top:5px}#bar{position:absolute;right:calc(100% - 118px - var(--l));left:var(--l);top:8px;flex-direction:column;align-items:flex-start;gap:3px;margin:0}#cards{margin-left:112px;padding-left:0;justify-content:start}#cargo{margin-left:112px;margin-bottom:5px}.card img{height:36px}#say{top:calc(var(--t) + 72px)}}
+</style>
+<div id="game" hidden>
+  <div id="top">
+    <div id="score"><div class="t0"><span>Nordstern</span><b>0</b><span class="z">0 in Zone</span><span class="r"></span><i></i></div><div class="t1"><span>Karsk</span><b>0</b><span class="z">0 in Zone</span><span class="r"></span><i></i></div><div class="t2"><span>Falkenried</span><b>0</b><span class="z">0 in Zone</span><span class="r"></span><i></i></div></div>
+    <button class="sq" id="bMenu0" aria-label="Menü" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke-width="2.4"/></svg></button>
+  </div>
+  <p id="pz" role="status" hidden><b>Pause</b> Umsehen und planen geht weiter.</p>
+  <p id="say" role="status" style="margin:0"></p>
+  <div id="hzl" class="lab">Hot Zone ×2</div>
+  <div id="lz" class="lab" hidden></div>
+  <div id="side"><button id="bRide" hidden><svg viewBox="0 0 24 24"><path d="M4 5h15M11.500 5v4M5 14c0-3 3-5 6-5h2c3 0 5 2 5 5v1H5zM18 13h4M7 19h11"/></svg><span id="rideT">Mitfliegen</span></button><span style="margin-left:auto"><button id="bShip" aria-label="Zum Flugzeugträger" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M12 8v13M12 8a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8 11h8M4 14c0 4 3.500 7 8 7s8-3 8-7"/></svg></button><button id="bAuto" aria-pressed="false">Auto</button><span id="time"><button id="bPause" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 24 24"><path id="pIcon" d="M8 5v14M16 5v14" stroke-width="3.4"/></svg></button><button id="bSpeed" aria-label="Tempo">1×</button></span></span></div>
+  <div id="tip" hidden></div>
+  <div id="panel">
+    <div id="bar"><div style="margin-right:auto"><div id="cash" class="num">0 $</div><div id="inc" class="num"></div></div><div class="row" id="tabs" role="tablist"><button role="tab" id="tab-T" data-k="T" aria-checked="true">Transport</button><button role="tab" id="tab-K" data-k="K" aria-checked="false">Kampf</button><button role="tab" id="tab-F" data-k="F" aria-checked="false">Jets</button><button role="tab" id="tab-S" data-k="S" aria-checked="false" hidden>Marine</button></div></div>
+    <div id="cargo" role="radiogroup" aria-label="Ladung" hidden></div>
+    <div id="cards"></div>
+  </div>
+</div>
+
+<style>
+#over h2,#pause h2{margin:0 0 4px;font-size:32px;line-height:1.05;letter-spacing:-.02em}
+#over p{margin:0 0 10px;color:var(--soft)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.stat div{background:var(--lo);border-radius:10px;padding:7px 10px}
+.stat dt{font-size:13px;color:var(--soft);line-height:1.2}.stat dd{margin:0;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+#hang{position:fixed;inset:0;pointer-events:none;color:#fff}
+#hang header{position:absolute;top:var(--t);left:var(--l);right:var(--r);display:flex;gap:10px;align-items:flex-start}
+#hang h2{margin:0;font-size:32px;line-height:1.05;letter-spacing:-.02em}
+#hang header p{margin:3px 0 0;font-size:14px;color:#cdd6d6}
+#hang .sq{color:var(--ink)}
+#hbox{pointer-events:auto;color:var(--ink)}
+#htxt{margin:0 0 9px;font-size:15px;min-height:2.8em}
+#hstat{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#hstat div{padding:6px 8px}#hstat dd{font-size:17px}
+#hload{margin:8px 0 0;font-size:14px;color:var(--soft);min-height:2.8em}
+#hstrip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px calc(var(--r)*-1) 0 calc(var(--l)*-1);padding:2px var(--r) 2px var(--l)}
+#hstrip .card{flex:0 0 76px}
+#hup{width:100%;min-height:48px;border-radius:12px;background:var(--ink);color:#fff;font-size:15px;margin-top:9px;padding:4px 10px}
+#hup.no{background:var(--lo);color:var(--soft)}
+#fail{position:fixed;inset:auto 16px 16px;background:#fff;border-radius:12px;padding:14px;color:var(--sig)}
+@media(max-height:520px){.sheet{left:auto;right:0;transform:none;width:min(54%,460px);border-radius:20px 0 0 0}#title{right:56%}#title h1{font-size:44px}#about{min-height:0}#menu .row{margin-bottom:5px}#menu .row button{min-height:38px}#menu #fac button{min-height:46px;gap:2px}#menu .acts{margin-top:8px}#hbox{left:auto;right:0;transform:none;width:min(52%,440px);height:100%;max-height:none;border-radius:20px 0 0 0;padding-top:12px}}
+</style>
+<section id="pause" class="sheet" hidden aria-label="Menü"><h2>Menü</h2><div class="acts"><button id="bSnd" aria-pressed="true">Ton an</button><button id="bQuit">Abbrechen</button><button class="main" id="bGo">Weiter</button></div></section>
+<section id="over" class="sheet" hidden aria-live="polite"><h2 id="oT"></h2><p id="oP"></p><dl class="stat" id="oS"></dl><div class="acts"><button id="bMenu">Menü</button><button class="main" id="bAgain">Neuer Einsatz</button></div></section>
+<section id="hang" hidden aria-label="Hangar">
+  <header><button class="sq" id="hBack" aria-label="Zurück" style="pointer-events:auto"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><h2 id="hName"></h2><p id="hSub"></p></div></header>
+  <div id="hbox" class="sheet"><div class="row" id="hfac" role="radiogroup" aria-label="Fraktion"><button role="radio" id="hfac-0" data-k="0">Nordstern</button><button role="radio" id="hfac-1" data-k="1">Karsk</button><button role="radio" id="hfac-2" data-k="2">Falkenried</button></div>
+    <p id="htxt"></p><dl class="stat" id="hstat"></dl><p id="hload"></p><button id="hup"></button><div id="hstrip"></div></div>
+</section>
+<div id="fail" hidden></div>
+
+<script src="lib/three.min.js"></script>
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script src="sim.js"></script>
+<script src="models.js"></script>
+<script src="view.js"></script>
+<script src="karte.js"></script>
+<script src="ui.js"></script>
+<script>
+// Offline-Fassung: ein neuer Stand lädt sich im Menü einmal selbst nach, nie mitten im Gefecht
+if ('serviceWorker' in navigator && location.protocol !== 'file:') { const had = !!navigator.serviceWorker.controller; let done = 0; navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { }); navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done++ && (!self.HK || !HK.dbg || HK.dbg.mode === 'menu')) location.reload() }) }
+</script>
+</body>
+</html>
