@@ -1,6 +1,6 @@
 // Offline-Cache. VERSION bei jedem Update ändern, dann holen sich alle Geräte den neuen Stand als Ganzes.
-const VERSION = 'heisse-kufen-ca1d357bc4';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lib/three.min.js', 'lib/schriften.css', 'data.js', 'map.js', 'sim.js', 'models.js', 'view.js', 'karte.js', 'ui.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-512-maskable.png', 'icons/apple-touch-icon.png'];
+const VERSION = 'heisse-kufen-5ecd10a390';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lib/three.min.js', 'lib/schriften.css', 'data.js', 'map.js', 'einsatz.js', 'sim.js', 'feldzug.js', 'models.js', 'view.js', 'karte.js', 'ui.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-512-maskable.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('heisse-kufen-') && n !== VERSION).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

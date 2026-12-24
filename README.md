@@ -4,6 +4,19 @@
 
 **Spielen:** https://ftigiser-collab.github.io/heisse-kufen/ (sobald GitHub Pages aktiv ist). Installierbar und offline spielbar.
 
+## Einsatzarten
+- **Zone halten:** drei Fraktionen, eine Control Zone mit wandernder Hot Zone.
+- **Evakuierung:** eingeschlossene Trupps herausfliegen, dafür in ihrer Nähe landen.
+- **Konvoi schützen:** fünf Lkw müssen quer über die Karte, drei müssen ankommen.
+- **Stellung halten:** Angriffswellen abwehren, bis die Zeit um ist.
+- **Träger versenken** (Seekarten): den gegnerischen Flugzeugträger versenken, bevor der eigene sinkt.
+
+**Feldzug:** acht Etappen mit je zwei Einsätzen zur Wahl. Crews sammeln Erfahrung, Abschüsse kosten Reserven, nach jedem Sieg gibt es eine Belohnung. Der Stand liegt nur auf dem Gerät.
+
+**Geschwader:** höchstens acht Maschinen je Einsatz, vor dem Start frei wählbar.
+
+**Licht und Wetter:** Tag, Abend, Nacht, Regen, Sturm. Nacht und Wetter verkürzen Sicht und Reichweite der Flugabwehr, Bomben streuen stärker.
+
 ## Spielprinzip
 - **Punkte:** Wer die meisten Leute in der Zone hat, bekommt Punkte. In der orangen Hot Zone zählt jeder doppelt. Ziel 60, 100 oder 150 Punkte.
 - **Anlanden:** Soldaten kommen nur aus der Luft: landen, abseilen, Fallschirm. Fahrzeuge per Außenlast, Frachtraum oder Luftkissenboot.
@@ -13,6 +26,8 @@
 - **Spezialwaffen:** Bomber, Warthog, Schiffsartillerie, Marschflugkörper und U-Boote kosten eine Freigabe, Spectre zwei. Alle 100 Sekunden kommt eine neue, höchstens zwei auf Vorrat, für alle Fraktionen gleich. Abschüsse damit bringen das halbe Geld.
 - **Lagekarte:** ganz herauszoomen. Truppen, Fluggerät, Schiffe und Flugabwehr erscheinen als Symbole.
 - **Pause:** Das Gefecht hält an, umsehen und neue Aufträge erteilen geht weiter.
+
+**Einstellungen** (Taste oben rechts im Menü): Ton, Funkstimmen (Stimme des Geräts), Grafikstufe, 30 Bilder pro Sekunde zum Akkuschonen, dazu die aktuelle Bildrate.
 
 ## Bedienung
 | | Handy | PC |
@@ -30,13 +45,15 @@ Reines HTML und JavaScript ohne Build-Schritt.
 |---|---|
 | `data.js` | Fraktionen, Waffen, Einheiten, Maschinen, Karten, Spieltempo (`HK.TEMPO`), Freigaben für Spezialwaffen (`HK.FS`), Länge der Anflugwege (`HK.WEG`) |
 | `map.js` | Kartengenerator: Gelände, Flüsse, Inseln, Stadt |
+| `einsatz.js` | Einsatzarten (`HK.MODES`), Wetterregeln (`HK.WET`), Geschwader-Vorschläge |
 | `sim.js` | Regeln, Flugverhalten, Gefecht, Computergegner; läuft auch ohne Grafik |
+| `feldzug.js` | Feldzug: Etappen, Crews, Reserven, Belohnungen |
 | `models.js` | alle 3D-Modelle, vollständig im Code erzeugt |
 | `view.js` | Darstellung, Effekte, Kamera, Ton |
 | `karte.js` | Lagekarte mit Symbolen |
 | `ui.js` | Menü, Bedienung, Hangar |
 | `sw.js` | Offline-Cache; **`VERSION` bei jedem Update ändern**, sonst bleiben Geräte auf dem alten Stand |
 
-Automatische Testgefechte: `node test/gefechte.js 12` oder für eine Karte `node test/gefechte.js 12 stadt`.
+Automatische Testgefechte: `node test/gefechte.js 12` oder für eine Karte `node test/gefechte.js 12 stadt`. Die anderen Einsatzarten prüft `node test/einsaetze.js 6`, optional mit Art und Wetter: `node test/einsaetze.js 6 konvoi nacht`.
 
 Verwendet: [three.js](https://threejs.org) r159 (MIT), Schriften B612 und Saira Condensed (SIL Open Font License).

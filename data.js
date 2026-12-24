@@ -58,6 +58,7 @@ HK.U = {
   apc:    { name: 'Radpanzer', cl: 'h', hp: 900, sp: 11.5, w: ['ac30'], k: 3, val: 150, len: 7 },
   tank:   { name: 'Luftlandepanzer', cl: 'h', hp: 1250, sp: 9.5, w: ['cannon', 'mg'], k: 3, val: 190, len: 6.6 },
   flak:   { name: 'Flakpanzer', cl: 'l', hp: 520, sp: 12, w: ['flak', 'manpad'], k: 2, val: 120, len: 4.6 },
+  truck:  { name: 'Lkw', cl: 'l', hp: 2900, sp: 0, w: [], k: 0, val: 34, len: 7 },
   how:    { name: 'Haubitze', cl: 'l', hp: 260, sp: 0, w: ['how'], k: 0, val: 110, len: 6 }
 };
 
